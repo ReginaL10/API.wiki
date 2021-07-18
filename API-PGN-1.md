@@ -101,4 +101,40 @@ módulo . exportações  =  ( )  =>  nova  promessa ( ( resolver ,  rejeitar )  
 
 
 
+const  { ObjectID }  =  requer ( 'mongodb' ) ;
+const  createMongoClient  =  require ( '../shared/mongoClient' ) ;
+
+módulo . exportações  =  função assíncrona  ( contexto , req ) {   
+  const  { id }  =  req . params ;
+
+  const  {  cliente : MongoClient , closeConnectionFn }  =  aguardam  createMongoClient ( ) ;
+  const  produtos  =  MongoClient . coleção ( 'produtos' ) ;
+  const  res  =  esperar  Produtos . findOneAndDelete (
+    {  _id : ObjectID ( id ) }
+  ) ;
+  closeConnectionFn ( ) ;
+
+  contexto . res  =  {
+    status : 200 ,
+    corpo : res
+  } ;
+}
+
+{
+  " ligações " : [
+    {
+      " authLevel " : " anônimo " ,
+      " tipo " : " httpTrigger " ,
+      " direção " : " em " ,
+      " nome " : " req " ,
+      " métodos " : [ " excluir " ],
+      " rota " : " produtos / {id} "
+    },
+    {
+      " tipo " : " http " ,
+      " direção " : " fora " ,
+      " nome " : " res "
+    }
+  ]
+}
 
